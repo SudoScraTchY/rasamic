@@ -295,8 +295,12 @@ future multi-client mix is evaluated in
 
 ## Release packaging
 
-There are no published releases yet. The full gate, signing, rollout, and rollback
-checklist is in [docs/RELEASE.md](docs/RELEASE.md).
+There are no published releases yet. In GitHub Actions, run the `release` workflow
+and optionally enter a `MAJOR.MINOR.PATCH` version. Leaving it blank selects the
+next patch version (`0.1.0` for the first release). Pushing a `v*` tag also starts
+a release. The workflow publishes a public GitHub Release only after every
+package succeeds. The full gate, signing, rollout, and rollback checklist is in
+[docs/RELEASE.md](docs/RELEASE.md).
 
 ```sh
 # zip with self-contained rasamicd + native pipeline + licenses (per RID)
@@ -304,7 +308,8 @@ tools/scripts/package-release.sh win-x64 native/rasamic-native/build-win-x64/ras
 ```
 
 `.github/workflows/release.yml` builds all six server RIDs (win/linux/osx ×
-x64/arm64) on `v*` tags and attaches the zips to the GitHub Release.
+x64/arm64) on `v*` tags or manual dispatch, then publishes the zips and Windows
+installers as downloadable GitHub Release assets.
 
 ### Windows GUI installer (Velopack)
 
@@ -313,11 +318,11 @@ dotnet tool install -g vpk
 tools/scripts/package-velopack.sh win-x64 native/rasamic-native/build-win-x64/rasamic_native.dll 0.1.0
 ```
 
-Produces `RasaMic-win-Setup.exe` (per-user install, no admin needed), full +
-delta packages and a `RELEASES` feed in `dist/velopack-out-win-x64/`;
-release.yml attaches them for win-x64 and win-arm64. Installed builds check
-for updates at startup when `RASA_UPDATE_FEED` points at a feed URL —
-downloads run in the background and apply on next exit, never mid-stream.
+Produces architecture-specific assets such as `RasaMic-win-x64-Setup.exe` and
+`RasaMic-win-arm64-Setup.exe` (per-user install, no admin needed), portable ZIPs,
+full packages, and separate `RELEASES-win-x64` / `RELEASES-win-arm64` feeds.
+`RASA_UPDATE_FEED` points installed builds at the matching architecture feed —
+updates download in the background and apply on next exit, never mid-stream.
 No MSI: WiX v6+ charges an Open Source Maintenance Fee ($10–60/month by org
 size), so the MIT-licensed Velopack path is the installer. Store submission
 remains a later M7 step.

@@ -21,5 +21,6 @@ cp "$native" "$out/"
 cp LICENSE THIRD_PARTY_NOTICES.md README.md "$out/"
 
 vpk pack --packId RasaMic --packVersion "$version" --packDir "$out" \
+    --runtime "$rid" --channel "$rid" \
     --mainExe RasaMic.Server.App.exe --packTitle "Rasa" --outputDir "dist/velopack-out-$rid"
 echo "PACKAGED dist/velopack-out-$rid"

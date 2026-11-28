@@ -1,12 +1,12 @@
 # Release guide
 
-Current release state (2026-11-27): the public repository has **no tags and no
-GitHub Releases**. Manual `release` dispatch
-[45946455576](https://github.com/SudoScraTchY/rasamic/actions/runs/45946455576)
-packages all six server RIDs, and `driver` dispatch
+Current release state (2026-11-28): the public repository has **no tags and no
+GitHub Releases**. Dispatch [45946455576](https://github.com/SudoScraTchY/rasamic/actions/runs/45946455576)
+predates public release publishing and is packaging evidence only. The updated
+workflow accepts a manual version or computes the next patch version, then creates
+a public GitHub Release after all packages succeed. Driver dispatch
 [45946452255](https://github.com/SudoScraTchY/rasamic/actions/runs/45946452255)
-builds unsigned x64/ARM64 packages. These runs are packaging evidence, not a
-published release or driver-install approval.
+builds unsigned x64/ARM64 packages; it is not driver-install approval.
 
 ## Release gates
 
@@ -38,8 +38,16 @@ open until their evidence is recorded.
 
 ## Version and tag
 
-Versions use `vMAJOR.MINOR.PATCH` tags. The packaging workflows strip the leading
-`v`; a dispatch without a tag falls back to `0.1.0`.
+Versions use stable `vMAJOR.MINOR.PATCH` tags. To publish from GitHub, open
+**Actions → release → Run workflow** and either:
+
+- enter a version such as `0.1.0` (a leading `v` is optional), or
+- leave the version blank to select the next patch from the latest published
+  stable release; the first automatic release is `0.1.0`.
+
+Manual dispatch creates the tag at the selected commit. Existing published
+versions are rejected, and an existing tag must point at that same commit.
+Pushing a tag is the alternative path:
 
 ```sh
 git status
@@ -48,8 +56,11 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-Only create/push a tag when the user explicitly authorizes a release. Never
-force-push `main` or move a published tag without a documented recovery plan.
+For either path, all six package jobs must succeed. The publish job then creates a
+draft release, uploads the server ZIPs and architecture-specific Windows assets,
+and publishes the release so the files are downloadable without signing in.
+Only create a tag or dispatch a release when the user explicitly authorizes it.
+Never force-push `main` or move a published tag without a documented recovery plan.
 
 ## CI artifact matrix
 
@@ -99,9 +110,12 @@ dotnet tool install -g vpk
 tools/scripts/package-velopack.sh win-x64 native/rasamic-native/build-win-x64/rasamic_native.dll 0.1.0
 ```
 
-Output is under `dist/velopack-out-win-x64/`: Setup, full/delta packages, and a
-`RELEASES` feed. `RASA_UPDATE_FEED` points installed builds at the feed; updates
-download in the background and apply on the next clean exit.
+Output is under `dist/velopack-out-win-x64/` (or `win-arm64`). The Velopack
+channel and runtime match the RID, so both architectures can coexist in one
+release without filename collisions. Each directory contains a uniquely named
+Setup executable, portable ZIP, full/delta packages, and a matching `RELEASES`
+feed. `RASA_UPDATE_FEED` points installed builds at the architecture-specific
+feed; updates download in the background and apply on the next clean exit.
 
 ## Platform signing
 
